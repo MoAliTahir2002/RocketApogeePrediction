@@ -1,0 +1,13 @@
+# Python 3.12 or newer
+rocketpy==1.14.0
+earthaccess>=1.0
+pydap>=3.5.11
+xarray>=2025.1
+netCDF4>=1.7
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+xgboost>=2.1
+matplotlib>=3.9
+pytest>=8.0

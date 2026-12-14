@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw daily weather downloads (rebuilt by 01_download_weather.py; the combined year file is kept)
+data/merra2_daily/
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
