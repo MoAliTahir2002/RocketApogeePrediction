@@ -1,4 +1,4 @@
-"""Physics sanity checks: run with  pytest  from the project folder."""
+"""Physics sanity checks. Run pytest from the project folder."""
 import sys
 from pathlib import Path
 
@@ -59,7 +59,7 @@ def test_rocket_stays_stable_across_the_design_range():
         assert rocket_model.build_rocket(thrust, mass).static_margin(0) > 1.0
 
 
-# --- Real MERRA-2 sample: 1 January 2024, 3 x 3 grid box around the site (91 kB) ---
+# Real MERRA-2 sample: 1 January 2024, 3 x 3 grid box around the site (91 kB)
 SAMPLE = Path(__file__).resolve().parent / "data" / "merra2_sample_20240101.nc"
 
 

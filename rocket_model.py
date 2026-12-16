@@ -1,7 +1,7 @@
-"""The physics side: the rocket, its motor, the weather and one simulated flight.
+"""Rocket, motor, weather and a single RocketPy flight.
 
-RocketPy solves the full 6-degree-of-freedom equations of motion (3 for position,
-3 for orientation), so wind can tilt the rocket, not just push it sideways.
+RocketPy solves the full 6-DOF equations of motion, so wind can tilt the rocket as well
+as push it sideways.
 """
 import warnings
 from functools import lru_cache

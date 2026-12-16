@@ -1,32 +1,16 @@
-"""Step 3: train ML models that predict apogee without running the simulator, and test them honestly.
+"""Step 3: train models that predict apogee without running the simulator.
 
-The models are "surrogates" (also called emulators): they learn to copy the RocketPy
-simulator. One simulated flight takes a fraction of a second; a trained model evaluates
-thousands of cases per second, which matters when you want to scan many designs or
-launch times.
+Models: KNN, random forest and XGBoost (from the 2025 notebook), a linear baseline, a cubic
+polynomial and a Gaussian process. The Gaussian process uses one length scale per input and
+gives an uncertainty with each prediction.
 
-Models compared:
-- the three from the 2025 notebook's plan: KNN, random forest, XGBoost;
-- a linear baseline, to show what "no real model" scores;
-- two SMOOTH models: a cubic polynomial and a Gaussian process. The simulator's answer
-  changes smoothly with its inputs, which suits these models. A Gaussian process assumes
-  that runs with similar inputs give similar apogees, learns from the data how "similar"
-  is measured for each input (one length scale per input), and also returns an
-  uncertainty with every prediction. It is the standard emulator for simulations.
+Testing: all runs from 20% of the weather days are held out as the test set. 5-fold
+cross-validation on the rest (also split by day) picks the best model. Reported errors are
+on the held-out days.
 
-How the testing works:
-- Every run from 20 % of the weather DAYS is locked away as the test set, so the models
-  are tested on weather they have never seen. (A plain random split would let the same
-  day's weather appear in both the training and the test data.)
-- On the other 80 %, 5-fold cross-validation, also split by day, compares the models.
-  The model with the lowest cross-validation error is "the best model".
-- The reported numbers (mean absolute error, R^2) come from the locked-away days.
+Also runs the best model without the weather inputs and plots learning curves.
 
-Two extra checks:
-- the best kind of model trained WITHOUT the weather inputs, to show what the weather adds;
-- learning curves: test error against the number of training simulations.
-
-Run:  python 03_train_models.py   (after 02_run_monte_carlo.py; takes a few minutes)
+Run: python 03_train_models.py   (after 02_run_monte_carlo.py, a few minutes)
 """
 import json
 import time
@@ -65,7 +49,7 @@ TARGET = "apogee_m"
 SEED = config.RANDOM_SEED
 GP, GP_NO_WEATHER, XGB = "Gaussian process", "Gaussian process, design inputs only (no weather)", "XGBoost"
 
-# Chart styling: blue for the main series, orange for a second one, greys for text and grid
+# chart colours
 BLUE, ORANGE, INK, INK_2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK_2, "axes.labelcolor": INK,
                      "xtick.color": INK_2, "ytick.color": INK_2, "axes.grid": True,

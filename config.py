@@ -1,21 +1,17 @@
-"""All project settings in one place.
-
-Change the launch site, the weather year or the sampling ranges here; the
-three scripts (01, 02, 03) all read from this file.
-"""
+"""Project settings. All three scripts read from this file."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 
-# --- Launch site --------------------------------------------------------------
+# Launch site
 # Kept from the original notebook: a site near Cambridge, UK.
 SITE_NAME = "cambridge_uk"
 LATITUDE = 52.0
 LONGITUDE = 0.12
 
-# --- Weather: NASA MERRA-2 -----------------------------------------------------
+# Weather: NASA MERRA-2
 # M2I3NPASM = 3-hourly snapshots on 42 *pressure* levels (lev is in hPa).
 # The original notebook used M2I3NVASM, whose lev is a model-level number (1-72),
 # not a pressure, which is why its atmosphere came out at 72 hPa at the ground.
@@ -34,7 +30,7 @@ WEATHER_FILE = DATA_DIR / f"merra2_{SITE_NAME}_{WEATHER_YEAR}.nc"
 ROUGHNESS_LENGTH_M = 0.1      # assumption: open farmland around the site
 LAPSE_RATE_K_PER_M = 0.0065   # standard atmosphere
 
-# --- Rocket and motor -----------------------------------------------------------
+# Rocket and motor
 # Airframe = RocketPy's "Calisto" example rocket, as in the original notebook.
 # Drag = RocketPy's published Calisto drag curve (drag coefficient against Mach number).
 DRAG_CURVE_FILE = DATA_DIR / "calisto_drag_curve.csv"
@@ -47,7 +43,7 @@ SPECIFIC_IMPULSE_S = 195.0    # assumption: typical of ammonium-perchlorate hobb
 RAIL_LENGTH_M = 5.2
 HEADING_DEG = 0.0             # rocket tilts towards north
 
-# --- Monte Carlo ------------------------------------------------------------------
+# Monte Carlo
 RANDOM_SEED = 42
 N_SURROGATE_RUNS = 2000       # runs used to train the ML models
 THRUST_RANGE_N = (700.0, 1700.0)

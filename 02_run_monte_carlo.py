@@ -1,14 +1,10 @@
 """Step 2: run the simulations.
 
-Part A - weather-only Monte Carlo: fly ONE baseline rocket through every weather
-snapshot of the year. This shows how much the weather alone moves the apogee.
+Part A: one baseline rocket flown through every weather snapshot of the year.
+Part B: training data for the ML models. Thrust, airframe mass, launch angle and drag
+are spread with Latin hypercube sampling, each with a random weather snapshot.
 
-Part B - training data for the ML models: vary the design (thrust, airframe mass,
-launch angle, drag) as well as the weather. The design values are spread with
-Latin hypercube sampling, which covers the ranges more evenly than plain random
-picks, so fewer runs are needed for the same coverage.
-
-Run:  python 02_run_monte_carlo.py            (uses all CPU cores)
+Run: python 02_run_monte_carlo.py   (uses all CPU cores)
 """
 import argparse
 import os

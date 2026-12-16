@@ -1,5 +1,4 @@
-# Runs the physics tests on GitHub's servers every time you push, and shows a
-# green tick (or red cross) next to each commit. Proof for anyone visiting that the code runs.
+# Run the tests on every push and pull request
 name: tests
 
 on:

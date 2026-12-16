@@ -1,17 +1,12 @@
-"""Step 1: download a year of real upper-air weather above the launch site.
+"""Step 1: download a year of MERRA-2 weather above the launch site.
 
-Source: NASA MERRA-2 reanalysis, collection M2I3NPASM (3-hourly, 42 pressure levels).
+Collection M2I3NPASM (3-hourly, 42 pressure levels). OPeNDAP is used to download only a
+3 x 3 box of grid points around the site rather than the global daily files. RocketPy
+interpolates between the surrounding grid points, so it needs the full box.
 
-Why OPeNDAP?  Each MERRA-2 daily file covers the whole planet (hundreds of MB).
-OPeNDAP lets us ask NASA's server for just the small box of grid points around
-the launch site, so each day is a few kilobytes instead of a full download.
-
-Why a 3 x 3 box and not one point?  RocketPy interpolates the weather between the
-grid points that surround the launch site, so it needs the neighbours too.
-
-Run:  python 01_download_weather.py
-The first time, it asks for your NASA Earthdata username and password.
-If it stops part-way, run it again: days already downloaded are skipped.
+Run: python 01_download_weather.py
+Asks for a NASA Earthdata login the first time. If it stops part-way, run it again and
+days already downloaded are skipped.
 """
 import re
 import sys
