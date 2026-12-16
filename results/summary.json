@@ -1,0 +1,49 @@
+{
+  "n_simulations": 2000,
+  "n_training_runs": 1604,
+  "n_test_runs": 396,
+  "n_test_days": 25,
+  "apogee_range_m": [
+    177.2,
+    2404.2
+  ],
+  "best_model": "Gaussian process",
+  "best_test_mae_m": 0.73,
+  "best_test_max_error_m": 6.8,
+  "best_test_r2": 0.999993,
+  "test_mae_m_by_model": {
+    "Gaussian process": 0.73,
+    "Cubic polynomial": 4.23,
+    "XGBoost": 13.38,
+    "Gaussian process, design inputs only (no weather)": 16.86,
+    "Random forest": 24.22,
+    "Linear regression (baseline)": 71.46,
+    "KNN, scaled": 111.58,
+    "KNN, unscaled (as in the 2025 notebook)": 218.65
+  },
+  "mean_simulation_time_s": 0.154,
+  "best_predictions_per_second": 31166,
+  "n_weather_snapshots": 976,
+  "baseline_apogee_mean_m": 763.4,
+  "baseline_apogee_std_m": 14.0,
+  "baseline_apogee_min_m": 673.7,
+  "baseline_apogee_max_m": 782.7,
+  "baseline_lowest_apogee_time": "2024-12-08 06:00:00",
+  "input_importance_m": {
+    "thrust_n": 420.53,
+    "rocket_mass_kg": 309.24,
+    "inclination_deg": 20.61,
+    "wind_v_10m_ms": 15.16,
+    "drag_factor": 11.59,
+    "wind_u_10m_ms": 7.62,
+    "density_ground_kgm3": 3.01,
+    "wind_v_mean_1500m_ms": 2.4,
+    "wind_u_mean_1500m_ms": 1.72,
+    "temperature_ground_k": 0.0
+  },
+  "error_bars": {
+    "median_predicted_std_m": 1.18,
+    "share_within_1_std": 0.848,
+    "share_within_2_std": 0.944
+  }
+}

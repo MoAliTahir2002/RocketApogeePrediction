@@ -4,14 +4,18 @@ RocketPy solves the full 6-degree-of-freedom equations of motion (3 for position
 3 for orientation), so wind can tilt the rocket, not just push it sideways.
 """
 import warnings
+from functools import lru_cache
 
 import numpy as np
+import xarray as xr
 from rocketpy import Environment, Flight, GenericMotor, Rocket
 
 import config
 
 warnings.filterwarnings("ignore")  # RocketPy prints many harmless warnings
 G0 = 9.80665  # standard gravity (m/s^2)
+LOG_PROFILE_HEIGHTS_M = (2, 5, 10, 20, 50, 100, 150, 200, 300)  # heights above ground for the wind profile
+CALISTO_INERTIA = (6.321, 6.321, 0.034)  # kg m^2 about the pitch, yaw and roll axes at the reference mass
 
 
 def propellant_mass(thrust_n):
@@ -19,8 +23,17 @@ def propellant_mass(thrust_n):
     return thrust_n * config.BURN_TIME_S / (config.SPECIFIC_IMPULSE_S * G0)
 
 
+@lru_cache(maxsize=1)
+def drag_curve():
+    """RocketPy's published Calisto drag curve. Columns: Mach number, drag coefficient."""
+    return np.loadtxt(config.DRAG_CURVE_FILE, delimiter=",")
+
+
 def build_rocket(thrust_n, rocket_mass_kg, drag_factor=1.0):
-    """Calisto airframe (RocketPy's example rocket) with a constant-thrust motor."""
+    """Calisto airframe (RocketPy's example rocket) with a constant-thrust motor.
+
+    drag_factor scales the whole drag curve (1.1 = 10 % more drag than published).
+    """
     motor = GenericMotor(
         thrust_source=thrust_n,                 # constant thrust (N)
         burn_time=config.BURN_TIME_S,
@@ -30,10 +43,13 @@ def build_rocket(thrust_n, rocket_mass_kg, drag_factor=1.0):
         dry_mass=1.815, center_of_dry_mass_position=0.317,
         dry_inertia=(0.125, 0.125, 0.002), nozzle_position=0,
     )
+    drag = (drag_curve() * [1.0, drag_factor]).tolist()    # scale only the drag-coefficient column
+    mass_ratio = rocket_mass_kg / config.REFERENCE_MASS_KG  # a heavier airframe also resists rotation more
     rocket = Rocket(
-        radius=0.0635, mass=rocket_mass_kg, inertia=(6.321, 6.321, 0.034),
-        power_off_drag=0.4 * drag_factor,       # drag coefficient after burnout
-        power_on_drag=0.6 * drag_factor,        # drag coefficient while the motor burns
+        radius=0.0635, mass=rocket_mass_kg,
+        inertia=tuple(i * mass_ratio for i in CALISTO_INERTIA),
+        power_off_drag=drag,                    # after burnout
+        power_on_drag=drag,                     # while the motor burns (RocketPy's two curves are identical)
         center_of_mass_without_motor=0,
         coordinate_system_orientation="tail_to_nose",
     )
@@ -45,11 +61,57 @@ def build_rocket(thrust_n, rocket_mass_kg, drag_factor=1.0):
     return rocket
 
 
+@lru_cache(maxsize=4)
+def _weather_at_site(weather_file):
+    """Open the weather file once and interpolate the 3 x 3 grid box to the exact site."""
+    with xr.open_dataset(weather_file) as ds:
+        return ds.interp(lat=config.LATITUDE, lon=config.LONGITUDE).load()
+
+
+def atmosphere_profile(when, weather_file=config.WEATHER_FILE):
+    """Vertical profile above the site for one snapshot, as (height, value) points.
+
+    Heights are above sea level. Above the lowest MERRA-2 pressure level that sits above
+    the ground we use MERRA-2 directly. Below it:
+      - pressure: MERRA-2's surface pressure (PS) at the ground,
+      - temperature: the lowest level's value, warmed at the standard lapse rate,
+      - wind: logarithmic boundary-layer profile, u(z) = u_ref * ln(z/z0) / ln(z_ref/z0),
+        which is zero at the ground and grows quickly in the first few tens of metres.
+    """
+    snap = _weather_at_site(str(weather_file)).sel(time=np.datetime64(when), method="nearest")
+    ground = float(snap["PHIS"]) / G0                    # ground height from surface geopotential
+    keep = (snap["H"] > ground + 1).values & np.isfinite(snap["T"].values)
+    H, lev = snap["H"].values[keep], snap["lev"].values[keep]
+    T, U, V = snap["T"].values[keep], snap["U"].values[keep], snap["V"].values[keep]
+    order = np.argsort(H)
+    H, lev, T, U, V = H[order], lev[order], T[order], U[order], V[order]
+
+    z_ref = H[0] - ground                                # lowest level's height above the ground
+    z = np.array([h for h in LOG_PROFILE_HEIGHTS_M if h < z_ref - 1], dtype=float)
+    z0 = config.ROUGHNESS_LENGTH_M
+    log_factor = np.log(z / z0) / np.log(z_ref / z0)
+
+    def points(heights, values):
+        return np.column_stack([heights, values]).tolist()
+
+    return {
+        "ground_m": ground,
+        "pressure": points(np.r_[ground, H], np.r_[float(snap["PS"]), lev * 100]),
+        "temperature": points(np.r_[ground, H], np.r_[T[0] + config.LAPSE_RATE_K_PER_M * z_ref, T]),
+        "wind_u": points(np.r_[ground, ground + z, H], np.r_[0.0, U[0] * log_factor, U]),
+        "wind_v": points(np.r_[ground, ground + z, H], np.r_[0.0, V[0] * log_factor, V]),
+    }
+
+
 def make_environment(when, weather_file=config.WEATHER_FILE):
     """Launch site + MERRA-2 atmosphere for one 3-hourly snapshot (when = datetime)."""
+    profile = atmosphere_profile(when, weather_file)
     env = Environment(date=(when.year, when.month, when.day, when.hour),
-                      latitude=config.LATITUDE, longitude=config.LONGITUDE)
-    env.set_atmospheric_model(type="Reanalysis", file=str(weather_file), dictionary="MERRA2")
+                      latitude=config.LATITUDE, longitude=config.LONGITUDE,
+                      elevation=profile["ground_m"])
+    env.set_atmospheric_model(type="custom_atmosphere", pressure=profile["pressure"],
+                              temperature=profile["temperature"],
+                              wind_u=profile["wind_u"], wind_v=profile["wind_v"])
     return env
 
 
@@ -62,8 +124,8 @@ def weather_features(env):
     ground = env.elevation
     layer = ground + np.arange(0, 1501, 50)       # the first 1.5 km the rocket climbs through
     return {
-        "wind_u_ground_ms": float(env.wind_velocity_x(ground)),
-        "wind_v_ground_ms": float(env.wind_velocity_y(ground)),
+        "wind_u_10m_ms": float(env.wind_velocity_x(ground + 10)),   # 10 m = standard weather-station height
+        "wind_v_10m_ms": float(env.wind_velocity_y(ground + 10)),
         "wind_u_mean_1500m_ms": float(np.mean([env.wind_velocity_x(h) for h in layer])),
         "wind_v_mean_1500m_ms": float(np.mean([env.wind_velocity_y(h) for h in layer])),
         "temperature_ground_k": float(env.temperature(ground)),

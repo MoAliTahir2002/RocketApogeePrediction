@@ -12,3 +12,7 @@ data/merra2_daily/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local NASA login helpers (paths only, but personal)
+.dodsrc
+.urs_cookies

@@ -28,8 +28,17 @@ WEATHER_VARIABLES = ["T", "U", "V", "H", "PHIS", "PS"]
 WEATHER_DAILY_DIR = DATA_DIR / "merra2_daily"
 WEATHER_FILE = DATA_DIR / f"merra2_{SITE_NAME}_{WEATHER_YEAR}.nc"
 
+# Near the ground: MERRA-2's lowest pressure level above the ground is often 100-300 m up.
+# Below it we use the surface pressure, cool the air at the standard lapse rate, and
+# shape the wind with the logarithmic profile of the atmospheric boundary layer.
+ROUGHNESS_LENGTH_M = 0.1      # assumption: open farmland around the site
+LAPSE_RATE_K_PER_M = 0.0065   # standard atmosphere
+
 # --- Rocket and motor -----------------------------------------------------------
 # Airframe = RocketPy's "Calisto" example rocket, as in the original notebook.
+# Drag = RocketPy's published Calisto drag curve (drag coefficient against Mach number).
+DRAG_CURVE_FILE = DATA_DIR / "calisto_drag_curve.csv"
+REFERENCE_MASS_KG = 14.426    # Calisto's airframe mass; its inertia is scaled from this value
 # Motor = constant thrust for BURN_TIME_S. Propellant mass is worked out from the
 # rocket equation so that more thrust also means more propellant:
 #     total impulse = thrust x burn time = propellant mass x Isp x g0

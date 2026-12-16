@@ -98,22 +98,21 @@ def combine_days():
 
 
 def sanity_check(year):
-    """Print the atmosphere at the site for the first snapshot. Ground-level pressure
-    should be roughly 950-1050 hPa and air density roughly 1.1-1.35 kg/m^3."""
-    from rocketpy import Environment
+    """Build the launch-site atmosphere for the first snapshot, exactly as the simulations
+    will. Ground pressure should be roughly 950-1050 hPa and air density 1.1-1.4 kg/m^3."""
+    import rocket_model
 
     first = year["time"].values[0].astype("datetime64[h]").item()
-    env = Environment(date=(first.year, first.month, first.day, first.hour),
-                      latitude=config.LATITUDE, longitude=config.LONGITUDE)
-    env.set_atmospheric_model(type="Reanalysis", file=str(config.WEATHER_FILE), dictionary="MERRA2")
+    env = rocket_model.make_environment(first, config.WEATHER_FILE)
     h = env.elevation
     p_hpa, rho = env.pressure(h) / 100, env.density(h)
     print(f"\nSanity check at {first:%Y-%m-%d %H:%M} UTC, ground height {h:.0f} m:")
-    print(f"  pressure {p_hpa:.0f} hPa, temperature {env.temperature(h):.1f} K, density {rho:.3f} kg/m^3")
+    print(f"  pressure {p_hpa:.0f} hPa, temperature {env.temperature(h):.1f} K, density {rho:.3f} kg/m^3, "
+          f"wind at 10 m {float(env.wind_speed(h + 10)):.1f} m/s")
     if 900 < p_hpa < 1060 and 1.0 < rho < 1.45:
         print("  Looks physically sensible.")
     else:
-        print("  WARNING: these values look wrong. Send this output to Claude before going on.")
+        print("  WARNING: these values look wrong. Check the download before going on.")
 
 
 def main():
