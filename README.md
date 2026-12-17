@@ -75,7 +75,7 @@ python 03_train_models.py       # a few minutes
 
 ## Project history
 
-The first version (July 2025) was a Google Colab notebook I built during the UKSEDS x AI Vision programme. It is kept unchanged in [`original_2025/`](original_2025/). Going back over it in December 2026 showed several problems.
+The first version (July 2025) was a Google Colab notebook I built during the UKSEDS x AI Vision programme. It is kept unchanged in [`original_2025/`](original_2025/). Going back over it later showed several problems.
 
 - It used MERRA-2's model-level product (M2I3NVASM) but treated the level number (1 to 72) as pressure in hPa. Its own output showed 72 hPa and 0.09 kg/m³ at the ground. The real values are about 1,000 hPa and 1.2 kg/m³.
 - The motor cell failed, so no simulations or models actually ran.
@@ -84,7 +84,7 @@ The first version (July 2025) was a Google Colab notebook I built during the UKS
 - KNN was run on unscaled inputs. Thrust (a spread of 1,000 N) swamped launch angle and mass (about 15 units each).
 - 100 runs with a single 20-run test is too few for a reliable score.
 
-Version 2 (December 2026) fixes these problems. It is described in the sections above.
+Version 2 fixes these problems. It is described in the sections above.
 
 ## Limitations
 
