@@ -4,9 +4,9 @@ Models: KNN, random forest and XGBoost (from the 2025 notebook), a linear baseli
 polynomial and a Gaussian process. The Gaussian process uses one length scale per input and
 gives an uncertainty with each prediction.
 
-Testing: all runs from 20% of the weather days are held out as the test set. 5-fold
-cross-validation on the rest (also split by day) picks the best model. Reported errors are
-on the held-out days.
+Testing: all runs from 20% of the weather days are held out as the test set. Cross
+validation with 5 folds on the rest (also split by day) picks the best model. Reported errors
+are on the held out days.
 
 Also runs the best model without the weather inputs and plots learning curves.
 
@@ -68,7 +68,7 @@ def gaussian_process(n_inputs):
 
 
 def make_models():
-    """Each entry: name -> (model, the input columns it is given)."""
+    """Each entry maps a name to (model, the input columns it is given)."""
     return {
         "Linear regression (baseline)": (make_pipeline(StandardScaler(), LinearRegression()), FEATURES),
         # As in the 2025 notebook: no scaling, so thrust (hundreds of newtons) swamps the other inputs
@@ -239,10 +239,10 @@ def main():
     n_test_days = int(pd.to_datetime(test["weather_time"]).dt.date.nunique())
     print(f"{len(train)} training runs, {len(test)} test runs on {n_test_days} unseen weather days")
 
-    print("Training and cross-validating (the Gaussian processes take a minute or two each):")
+    print("Training and cross validating (the Gaussian processes take a minute or two each):")
     table, fitted = evaluate(train, test)
     table.to_csv(config.RESULTS_DIR / "model_comparison.csv", index=False)
-    best = table.iloc[0]["model"]                       # lowest cross-validation error
+    best = table.iloc[0]["model"]                       # lowest cross validation error
     best_model, best_columns, best_pred = fitted[best]
 
     print("Learning curves...", flush=True)

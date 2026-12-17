@@ -1,4 +1,4 @@
-# Third-party notices
+# Third party notices
 
 `data/calisto_drag_curve.csv` is copied from the RocketPy project (https://github.com/RocketPy-Team/RocketPy, file `data/rockets/calisto/powerOffDragCurve.csv`), with three comment lines added at the top. RocketPy is distributed under the MIT licence:
 

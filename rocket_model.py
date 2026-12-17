@@ -1,7 +1,7 @@
 """Rocket, motor, weather and a single RocketPy flight.
 
-RocketPy solves the full 6-DOF equations of motion, so wind can tilt the rocket as well
-as push it sideways.
+RocketPy solves the full equations of motion in six degrees of freedom, so wind can tilt
+the rocket as well as push it sideways.
 """
 import warnings
 from functools import lru_cache
@@ -30,7 +30,7 @@ def drag_curve():
 
 
 def build_rocket(thrust_n, rocket_mass_kg, drag_factor=1.0):
-    """Calisto airframe (RocketPy's example rocket) with a constant-thrust motor.
+    """Calisto airframe (RocketPy's example rocket) with a constant thrust motor.
 
     drag_factor scales the whole drag curve (1.1 = 10 % more drag than published).
     """
@@ -43,7 +43,7 @@ def build_rocket(thrust_n, rocket_mass_kg, drag_factor=1.0):
         dry_mass=1.815, center_of_dry_mass_position=0.317,
         dry_inertia=(0.125, 0.125, 0.002), nozzle_position=0,
     )
-    drag = (drag_curve() * [1.0, drag_factor]).tolist()    # scale only the drag-coefficient column
+    drag = (drag_curve() * [1.0, drag_factor]).tolist()    # scale only the drag coefficient column
     mass_ratio = rocket_mass_kg / config.REFERENCE_MASS_KG  # a heavier airframe also resists rotation more
     rocket = Rocket(
         radius=0.0635, mass=rocket_mass_kg,
@@ -75,7 +75,7 @@ def atmosphere_profile(when, weather_file=config.WEATHER_FILE):
     the ground we use MERRA-2 directly. Below it:
       - pressure: MERRA-2's surface pressure (PS) at the ground,
       - temperature: the lowest level's value, warmed at the standard lapse rate,
-      - wind: logarithmic boundary-layer profile, u(z) = u_ref * ln(z/z0) / ln(z_ref/z0),
+      - wind: logarithmic boundary layer profile, u(z) = u_ref * ln(z/z0) / ln(z_ref/z0),
         which is zero at the ground and grows quickly in the first few tens of metres.
     """
     snap = _weather_at_site(str(weather_file)).sel(time=np.datetime64(when), method="nearest")
@@ -104,7 +104,7 @@ def atmosphere_profile(when, weather_file=config.WEATHER_FILE):
 
 
 def make_environment(when, weather_file=config.WEATHER_FILE):
-    """Launch site + MERRA-2 atmosphere for one 3-hourly snapshot (when = datetime)."""
+    """Launch site + MERRA-2 atmosphere for one weather snapshot (when = datetime)."""
     profile = atmosphere_profile(when, weather_file)
     env = Environment(date=(when.year, when.month, when.day, when.hour),
                       latitude=config.LATITUDE, longitude=config.LONGITUDE,
@@ -124,7 +124,7 @@ def weather_features(env):
     ground = env.elevation
     layer = ground + np.arange(0, 1501, 50)       # the first 1.5 km the rocket climbs through
     return {
-        "wind_u_10m_ms": float(env.wind_velocity_x(ground + 10)),   # 10 m = standard weather-station height
+        "wind_u_10m_ms": float(env.wind_velocity_x(ground + 10)),   # 10 m = standard weather station height
         "wind_v_10m_ms": float(env.wind_velocity_y(ground + 10)),
         "wind_u_mean_1500m_ms": float(np.mean([env.wind_velocity_x(h) for h in layer])),
         "wind_v_mean_1500m_ms": float(np.mean([env.wind_velocity_y(h) for h in layer])),

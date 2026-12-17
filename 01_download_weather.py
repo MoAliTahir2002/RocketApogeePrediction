@@ -1,11 +1,11 @@
 """Step 1: download a year of MERRA-2 weather above the launch site.
 
-Collection M2I3NPASM (3-hourly, 42 pressure levels). OPeNDAP is used to download only a
+Collection M2I3NPASM (every 3 hours, 42 pressure levels). OPeNDAP is used to download only a
 3 x 3 box of grid points around the site rather than the global daily files. RocketPy
 interpolates between the surrounding grid points, so it needs the full box.
 
 Run: python 01_download_weather.py
-Asks for a NASA Earthdata login the first time. If it stops part-way, run it again and
+Asks for a NASA Earthdata login the first time. If it stops part way, run it again and
 days already downloaded are skipped.
 """
 import re
@@ -93,8 +93,8 @@ def combine_days():
 
 
 def sanity_check(year):
-    """Build the launch-site atmosphere for the first snapshot, exactly as the simulations
-    will. Ground pressure should be roughly 950-1050 hPa and air density 1.1-1.4 kg/m^3."""
+    """Build the launch site atmosphere for the first snapshot, exactly as the simulations
+    will. Ground pressure should be roughly 950 to 1050 hPa and air density 1.1 to 1.4 kg/m^3."""
     import rocket_model
 
     first = year["time"].values[0].astype("datetime64[h]").item()

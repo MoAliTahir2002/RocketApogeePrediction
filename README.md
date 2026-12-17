@@ -2,8 +2,8 @@
 
 Predicting how high a model rocket will go from its design and the weather on launch day. The project has three steps.
 
-1. Download a year of upper-air weather above a UK launch site from NASA MERRA-2.
-2. Fly a model rocket through that weather about 3,000 times in RocketPy, a 6-degree-of-freedom flight simulator.
+1. Download a year of upper air weather above a UK launch site from NASA MERRA-2.
+2. Fly a model rocket through that weather about 3,000 times in RocketPy, a flight simulator with six degrees of freedom.
 3. Train machine learning models to predict the apogee without running the simulator, then test them on weather days they haven't seen.
 
 ## Results
@@ -43,11 +43,11 @@ An R² this close to 1 is expected because the models are copying a deterministi
 
 `01_download_weather.py` gets the weather. MERRA-2 is NASA's reanalysis of the global atmosphere since 1980. The script uses OPeNDAP to download only a 3 x 3 box of grid points around the site, which is a few kilobytes per day instead of a global file. It takes every 3rd day of 2024 at all 8 daily times. Each snapshot is interpolated to the exact site and turned into a vertical profile.
 
-MERRA-2's lowest pressure level above the ground is often 100-300 m up. Below that level the model uses MERRA-2's surface pressure, warms the air at the standard lapse rate and uses a logarithmic boundary layer wind profile (zero at the ground, roughness length 0.1 m for open farmland). Without this the rocket would leave the rail in wind from a few hundred metres up, which is roughly 1.5 times too strong.
+MERRA-2's lowest pressure level above the ground is often 100 to 300 m up. Below that level the model uses MERRA-2's surface pressure, warms the air at the standard lapse rate and uses a logarithmic boundary layer wind profile (zero at the ground, roughness length 0.1 m for open farmland). Without this the rocket would leave the rail in wind from a few hundred metres up, which is roughly 1.5 times too strong.
 
-`02_run_monte_carlo.py` runs the simulations. The rocket is RocketPy's Calisto airframe with RocketPy's published drag curve and a constant-thrust motor. Propellant mass comes from the rocket equation (total impulse = propellant mass x Isp x g0), so more thrust also means more propellant. The first set of runs flies one baseline design through every weather snapshot to show how much the weather alone moves the apogee. The second set is 2,000 runs for training the models. Thrust (700-1,700 N), airframe mass (8-18 kg), launch angle (75-90°) and a ±10% drag factor are spread by Latin hypercube sampling. Each run gets a random weather snapshot.
+`02_run_monte_carlo.py` runs the simulations. The rocket is RocketPy's Calisto airframe with RocketPy's published drag curve and a constant thrust motor. Propellant mass comes from the rocket equation (total impulse = propellant mass x Isp x g0), so more thrust also means more propellant. The first set of runs flies one baseline design through every weather snapshot to show how much the weather alone moves the apogee. The second set is 2,000 runs for training the models. Thrust (700 to 1,700 N), airframe mass (8 to 18 kg), launch angle (75 to 90°) and a ±10% drag factor are spread by Latin hypercube sampling. Each run gets a random weather snapshot.
 
-`03_train_models.py` trains and tests the models. The inputs are the four design values plus six weather numbers: wind along and across the tilt direction (at 10 m and averaged over the first 1.5 km), ground temperature and air density. All runs from 20% of the weather days are held out as the test set, so the test weather is never seen in training. Five-fold cross-validation on the rest, also split by day, picks the best model. A Gaussian process assumes that runs with similar inputs give similar apogees. It learns from the data how much each input matters, which makes it a common choice for emulating a simulator.
+`03_train_models.py` trains and tests the models. The inputs are the four design values plus six weather numbers: wind along and across the tilt direction (at 10 m and averaged over the first 1.5 km), ground temperature and air density. All runs from 20% of the weather days are held out as the test set, so the test weather is never seen in training. Cross validation with five folds on the rest, also split by day, picks the best model. A Gaussian process assumes that runs with similar inputs give similar apogees. It learns from the data how much each input matters, which makes it a common choice for emulating a simulator.
 
 ## Data
 
@@ -56,7 +56,7 @@ MERRA-2's lowest pressure level above the ground is often 100-300 m up. Below th
 | Weather source | NASA GMAO MERRA-2, `inst3_3d_asm_Np` (M2I3NPASM) v5.12.4, DOI [10.5067/QBZ6MG944HW0](https://doi.org/10.5067/QBZ6MG944HW0) |
 | Access | NASA Earthdata login, OPeNDAP subsetting via `pydap` and `earthaccess` |
 | Site | 52.0 N, 0.12 E (near Cambridge, UK) |
-| Period | 2024, every 3rd day, 3-hourly (976 snapshots) |
+| Period | 2024, every 3rd day, every 3 hours (976 snapshots) |
 | Drag curve | RocketPy's Calisto example data (MIT licence, see `THIRD_PARTY_NOTICES.md`) |
 
 ## Running it
@@ -77,12 +77,12 @@ python 03_train_models.py       # a few minutes
 
 The first version (July 2025) was a Google Colab notebook I built during the UKSEDS x AI Vision programme. It is kept unchanged in [`original_2025/`](original_2025/). Going back over it later showed several problems.
 
-- It used MERRA-2's model-level product (M2I3NVASM) but treated the level number (1 to 72) as pressure in hPa. Its own output showed 72 hPa and 0.09 kg/m³ at the ground. The real values are about 1,000 hPa and 1.2 kg/m³.
+- It used MERRA-2's model level product (M2I3NVASM) but treated the level number (1 to 72) as pressure in hPa. Its own output showed 72 hPa and 0.09 kg/m³ at the ground. The real values are about 1,000 hPa and 1.2 kg/m³.
 - The motor cell failed, so no simulations or models actually ran.
 - One fixed weather profile was used for every run, so weather wasn't an input.
 - It used a drag coefficient of 0.6 while the motor burns and 0.4 after burnout. RocketPy's published curve for this airframe is about 0.39 for both.
 - KNN was run on unscaled inputs. Thrust (a spread of 1,000 N) swamped launch angle and mass (about 15 units each).
-- 100 runs with a single 20-run test is too few for a reliable score.
+- 100 runs with a single test of 20 runs is too few for a reliable score.
 
 Version 2 fixes these problems. It is described in the sections above.
 
@@ -90,8 +90,8 @@ Version 2 fixes these problems. It is described in the sections above.
 
 - The results come from a simulator, not real flights. The models are only as good as RocketPy's physics and the assumed rocket.
 - Six weather numbers summarise the wind profile. The models never see the full profile.
-- The ground height is MERRA-2's grid-averaged terrain (about 60 m), not the site's exact height.
-- The near-ground wind assumes a neutral boundary layer. Real wind profiles change with atmospheric stability, for example on calm, clear nights.
+- The ground height is MERRA-2's grid averaged terrain (about 60 m), not the site's exact height.
+- The wind near the ground assumes a neutral boundary layer. Real wind profiles change with atmospheric stability, for example on calm, clear nights.
 - A Gaussian process gets slow beyond a few thousand training runs.
 - One launch site and one year of weather.
 

@@ -71,7 +71,7 @@ def sample_env(hour=12):
 def test_real_weather_is_physical():
     env = sample_env()
     ground = env.elevation
-    assert 950e2 < env.pressure(ground) < 1050e2      # Pa: ground pressure close to sea-level values
+    assert 950e2 < env.pressure(ground) < 1050e2      # Pa: ground pressure close to sea level values
     assert 1.1 < env.density(ground) < 1.4            # kg/m^3
     assert env.pressure(ground + 1000) < env.pressure(ground)
 
